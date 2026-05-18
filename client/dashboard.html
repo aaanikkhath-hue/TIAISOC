@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI SOC Analyst | Dashboard</title>
+  <meta name="description" content="AI-powered Security Operations Center with automated log analysis, threat intelligence, and real-time security alerts.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass {
+      background: rgba(31, 41, 55, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    #sidebar {
+      transition: transform 0.3s ease;
+    }
+    @media (max-width: 768px) {
+      #sidebar {
+        position: fixed;
+        top: 0; left: 0;
+        z-index: 40;
+        transform: translateX(-100%);
+      }
+      #sidebar.open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen flex">
+  
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/60 z-30 md:hidden" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="w-64 glass h-screen flex flex-col border-r border-gray-800 shadow-2xl relative z-40">
+    <div class="h-16 flex items-center px-6 border-b border-gray-800 font-bold text-xl tracking-tight text-blue-400">
+      <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+      AI SOC
+    </div>
+    <nav class="flex-1 py-6 space-y-2 px-4">
+      <button onclick="showTab('dashboard-tab')" id="nav-dashboard-tab" class="w-full flex items-center px-4 py-3 bg-blue-600 rounded-lg text-white transition-colors">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+        Overview
+      </button>
+      <button onclick="showTab('alerts-tab')" id="nav-alerts-tab" class="w-full flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        Alerts
+      </button>
+      <button onclick="showTab('intel-tab')" id="nav-intel-tab" class="w-full flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        Threat Intel
+      </button>
+      <button onclick="showTab('reports-tab')" id="nav-reports-tab" class="w-full flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m32 4v-2a4 4 0 00-4-4h-5a4 4 0 00-4 4v2m-32-4l-3 1m8 1l-1-8m8 1l1-8m8 1l1-8m8 1l1-8"></path></svg>
+        Threat Reports
+      </button>
+      <button onclick="showTab('profile-tab')" id="nav-profile-tab" class="w-full flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        User Profile
+      </button>
+      <a href="/lookup.html" class="w-full flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors">
+        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        Indicator Lookup
+      </a>
+    </nav>
+    <div class="px-6 py-6 border-t border-gray-800">
+      <button id="logout-btn" class="flex items-center text-red-400 hover:text-red-300 transition-colors w-full text-left">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-gray-900/95 backdrop-blur-md transition-opacity">
+    <svg class="animate-spin h-12 w-12 text-blue-500 mb-4" viewBox="0 0 24 24" fill="none">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+    <h2 class="text-2xl font-bold text-white tracking-widest">ANALYZING</h2>
+    <p class="text-blue-400 mt-2 font-medium">Please wait while AI processes the logs...</p>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900 to-black relative">
+    
+    <!-- Navbar -->
+    <header class="h-16 flex justify-between items-center px-4 md:px-8 border-b border-gray-800/50 relative z-20">
+      <!-- Mobile Hamburger -->
+      <button id="hamburger-btn" class="md:hidden text-gray-400 hover:text-white" onclick="toggleSidebar()">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+      <div class="flex items-center gap-4">
+        <div class="flex flex-col items-end">
+          <span class="text-sm font-semibold" id="user-email-display">user@domain.com</span>
+          <span class="text-xs text-green-400">SOC Analyst</span>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-blue-600 border-2 border-gray-700 flex items-center justify-center font-bold">
+          <span id="user-initial">A</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-4 sm:p-6 lg:p-8 relative z-20 max-w-[100vw] overflow-x-hidden">
+      <!-- DASHBOARD TAB -->
+      <div id="dashboard-tab" class="tab-content">
+        <h2 class="text-2xl font-bold mb-6">Security Overview</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="stat-card bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg">
+            <h3 class="text-gray-400 font-medium text-sm">Open Alerts</h3>
+            <p class="text-3xl font-bold mt-2" id="stat-open-alerts">0</p>
+          </div>
+          <div class="stat-card bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg">
+            <h3 class="text-gray-400 font-medium text-sm">Total Logs Analyzed</h3>
+            <p class="text-3xl font-bold mt-2" id="stat-total-logs">0</p>
+          </div>
+          <div class="stat-card bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg">
+            <h3 class="text-gray-400 font-medium text-sm">High Severity</h3>
+            <p class="text-3xl font-bold text-red-500 mt-2" id="stat-high-severity">0</p>
+          </div>
+          <div class="stat-card bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg">
+            <h3 class="text-gray-400 font-medium text-sm">System Status</h3>
+            <p class="text-3xl font-bold text-green-500 mt-2">Active</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8">
+          <!-- 1. LOG ANALYZER SECTION -->
+          <div class="bg-gray-800 border border-gray-700 rounded-xl shadow-lg p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+              <div class="p-2 bg-blue-500/20 rounded-lg">
+                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold">Log Analyzer (AI Powered)</h3>
+                <p class="text-xs text-gray-400">Upload log files for deep AI threat classification and reporting</p>
+              </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+              <input type="file" id="log-file" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer bg-gray-900 border border-gray-700 rounded-lg">
+              <button id="upload-file-btn" type="button" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-8 rounded-lg transition-colors shadow-lg shadow-blue-900/20">Analyze File</button>
+            </div>
+            
+            <label class="mt-5 flex items-start gap-3 text-sm text-gray-300 cursor-pointer group">
+              <input type="checkbox" id="scan-vt" class="mt-1 rounded border-gray-600 bg-gray-900 text-blue-600 focus:ring-blue-500 transition-all group-hover:border-blue-400">
+              <span><span class="font-medium text-blue-400">Cross-reference with VirusTotal</span> (Sampled IOC check)</span>
+            </label>
+          </div>
+
+          <!-- 2. RECENT THREAT REPORTS SECTION -->
+          <div class="bg-gray-800 border border-gray-700 rounded-xl shadow-lg">
+            <div class="px-6 py-4 border-b border-gray-700 bg-gray-800/80 flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-red-500/20 rounded-lg">
+                  <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="font-bold text-lg">Recent Threat Reports</h3>
+              </div>
+              <button onclick="showTab('reports')" class="text-xs text-blue-400 hover:underline">View All Reports</button>
+            </div>
+            <div class="p-6">
+              <div id="reports-list-overview" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Mini cards populated here -->
+                <p class="text-gray-500 text-sm italic">Loading recent analysis reports...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS TAB -->
+      <div id="alerts-tab" class="tab-content hidden">
+        <h2 class="text-2xl font-bold mb-6">Security Alerts</h2>
+        <div id="alerts-cards" class="md:hidden space-y-3 mb-6"></div>
+        <div class="bg-gray-800 border border-gray-700 rounded-xl shadow-lg overflow-x-auto hidden md:block">
+          <table class="w-full text-left border-collapse text-sm min-w-[640px]">
+            <thead>
+              <tr class="bg-gray-900 text-gray-400 text-xs uppercase tracking-wider">
+                <th class="px-6 py-4 font-medium border-b border-gray-700">Time</th>
+                <th class="px-6 py-4 font-medium border-b border-gray-700">Threat Group</th>
+                <th class="px-6 py-4 font-medium border-b border-gray-700">Severity</th>
+                <th class="px-6 py-4 font-medium border-b border-gray-700">Status</th>
+                <th class="px-6 py-4 font-medium border-b border-gray-700">Action</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-tbody" class="divide-y divide-gray-700">
+              <tr><td colspan="5" class="text-center py-6 text-gray-500">Loading alerts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- THREAT INTEL TAB -->
+      <div id="intel-tab" class="tab-content hidden">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold">Daily Threat Intelligence</h2>
+          <button id="refresh-intel-btn" class="bg-gray-800 border border-gray-700 hover:bg-gray-700 text-sm px-4 py-2 rounded-lg transition-colors flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Refresh Intel
+          </button>
+        </div>
+        
+        <div id="intel-feed" class="space-y-6 max-w-4xl">
+          <p class="text-gray-400">Loading latest intel...</p>
+        </div>
+      </div>
+
+      <!-- REPORTS TAB -->
+      <div id="reports-tab" class="tab-content hidden">
+        <h2 class="text-2xl font-bold mb-6">Generated Threat Reports</h2>
+        <div id="reports-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Reports populated here -->
+          <p class="text-gray-400">No reports generated yet. Upload a log file to start.</p>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="profile-tab" class="tab-content hidden">
+        <h2 class="text-2xl font-bold mb-6">User Profile</h2>
+        <div class="bg-gray-800 border border-gray-700 rounded-xl shadow-lg p-8 max-w-lg">
+          <div class="flex items-center gap-6 mb-6">
+            <div class="w-24 h-24 rounded-full bg-blue-600 border-4 border-gray-700 flex items-center justify-center font-bold text-4xl" id="profile-initial">
+              A
+            </div>
+            <div>
+              <h3 class="text-xl font-bold" id="profile-email">user@domain.com</h3>
+              <p class="text-green-400 text-sm font-semibold mt-1">SOC Analyst - Tier 1</p>
+              <div class="mt-2 text-xs text-gray-400">UID: <span id="profile-uid" class="font-mono bg-gray-900 px-2 py-1 rounded border border-gray-700">Loading...</span></div>
+            </div>
+          </div>
+          
+          <div class="space-y-4 border-t border-gray-700 pt-6">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase">Role Description</label>
+              <p class="text-sm text-gray-300 mt-1">Responsible for monitoring, analyzing, and mitigating security threats using AI-assisted log analysis and threat intelligence.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 uppercase">Account Status</label>
+              <p class="text-sm text-green-400 mt-1 flex items-center">
+                <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span> Active
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Report Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-gray-800 border border-gray-700 rounded-2xl w-full max-w-4xl max-h-[92vh] my-4 overflow-hidden flex flex-col shadow-2xl modal-enter">
+      <div class="px-4 sm:px-8 py-4 sm:py-6 border-b border-gray-700 flex justify-between items-center gap-3 bg-gray-900/50">
+        <h2 class="text-lg sm:text-2xl font-bold text-blue-400 truncate pr-2" id="modal-report-title">Threat Report</h2>
+        <button onclick="closeReportModal()" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-8 overflow-y-auto space-y-6 sm:space-y-8 text-sm" id="modal-report-content">
+        <!-- Content via JS -->
+      </div>
+      <div class="px-4 sm:px-8 py-4 sm:py-6 border-t border-gray-700 bg-gray-900/50 flex justify-end">
+        <button onclick="closeReportModal()" class="bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-lg font-semibold transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+
+  <!-- Firebase setup for SignOut (Dashboard only needs Auth to sign out) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+    
+    // Use same config as index.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyAkpcUBySsSvBYg09WneCFigUIxQi2u5Dw",
+      authDomain: "tisoc-ed715.firebaseapp.com",
+      projectId: "tisoc-ed715",
+      storageBucket: "tisoc-ed715.firebasestorage.app",
+      messagingSenderId: "288099357728",
+      appId: "1:288099357728:web:a20d875df8d30cdaa21845",
+      measurementId: "G-G8SX2BCF97"
+    };
+
+    let auth;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      window.firebaseAuth = auth;
+      window.firebaseSignOut = signOut;
+    } catch (e) {
+      console.warn("Firebase not configured properly.");
+    }
+  </script>
+</body>
+</html>

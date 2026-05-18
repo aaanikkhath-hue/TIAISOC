@@ -1,0 +1,134 @@
+/* === TI-SOC Premium Styles & Mobile Responsive === */
+
+/* Smooth scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.6); }
+
+/* Pulse glow for critical items */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
+  50% { box-shadow: 0 0 12px 4px rgba(239,68,68,0.15); }
+}
+.pulse-critical { animation: pulseGlow 2s ease-in-out infinite; }
+
+/* Slide-in animation for cards */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slideUp 0.35s ease-out both; }
+
+/* Fade in */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fadeIn 0.4s ease-out both; }
+
+/* Report modal enter */
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-enter { animation: modalIn 0.25s ease-out both; }
+
+/* Stat card hover */
+.stat-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+/* Hunt finding card staggered animation */
+#hunt-results > div:nth-child(1) { animation-delay: 0ms; }
+#hunt-results > div:nth-child(2) { animation-delay: 60ms; }
+#hunt-results > div:nth-child(3) { animation-delay: 120ms; }
+#hunt-results > div:nth-child(4) { animation-delay: 180ms; }
+#hunt-results > div:nth-child(5) { animation-delay: 240ms; }
+#hunt-results > div { animation: slideUp 0.35s ease-out both; }
+
+/* Category filter active state */
+#hunt-categories button.active {
+  background: #2563eb !important;
+  color: #fff !important;
+}
+
+/* Report card hover */
+#reports-list > div {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#reports-list > div:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+}
+
+/* Mobile-first responsive overrides */
+@media (max-width: 640px) {
+  /* Tighter padding on small screens */
+  .p-4.sm\:p-6.lg\:p-8 { padding: 12px; }
+  
+  /* Stack stats vertically */
+  h2.text-2xl { font-size: 1.25rem; }
+
+  /* Report modal full-screen on mobile */
+  #report-modal > div {
+    max-height: 100vh;
+    border-radius: 12px;
+    margin: 8px;
+  }
+
+  /* Table horizontal scroll indicator */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Toast narrower on mobile */
+  #toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Sidebar mobile overlay */
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 40;
+    transform: translateX(-100%);
+    width: 280px;
+    height: 100vh;
+  }
+  #sidebar.open {
+    transform: translateX(0);
+  }
+  
+  /* Graph containers smaller */
+  .graph-container, #d3-graph { height: 300px; }
+  
+  /* Compact cards */
+  #hunt-stats .grid { gap: 8px; }
+}
+
+/* Landscape phone tweaks */
+@media (max-width: 768px) and (orientation: landscape) {
+  #sidebar { width: 240px; }
+  .graph-container, #d3-graph { height: 250px; }
+}
+
+/* Tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+  #sidebar { width: 220px; }
+}
+
+/* Print styles for reports */
+@media print {
+  #sidebar, header, #toast-container, button, .graph-container { display: none !important; }
+  main { margin: 0; padding: 20px; }
+  .bg-gray-800, .bg-gray-900 { background: #fff !important; color: #000 !important; border-color: #ccc !important; }
+}

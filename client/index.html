@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI SOC Analyst | Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass {
+      background: rgba(17, 24, 39, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center bg-[url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center">
+  <div class="absolute inset-0 bg-gray-900/80"></div>
+  
+  <div class="relative z-10 w-full max-w-md p-8 glass rounded-2xl shadow-2xl">
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/50">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight">AI SOC Platform</h1>
+      <p class="text-gray-400 mt-2 text-sm">Sign in to monitor threats and analyze logs.</p>
+    </div>
+
+    <form id="auth-form" class="space-y-6">
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-300">Email Address</label>
+        <input type="email" id="email" required class="mt-1 block w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-500 transition-colors" placeholder="you@company.com">
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-300">Password</label>
+        <input type="password" id="password" required class="mt-1 block w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white placeholder-gray-500 transition-colors" placeholder="••••••••">
+      </div>
+      
+      <div id="error-msg" class="text-red-400 text-sm hidden font-medium"></div>
+
+      <div class="flex items-center gap-4">
+        <button type="submit" id="login-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-all shadow-lg shadow-blue-500/30 transform hover:-translate-y-0.5">
+          Sign In
+        </button>
+        <button type="button" id="signup-btn" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg transition-all">
+          Register
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Firebase setup -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+    
+    // Check local storage for mock auth
+    if (localStorage.getItem('user_id')) {
+      window.location.href = '/dashboard.html';
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAkpcUBySsSvBYg09WneCFigUIxQi2u5Dw",
+      authDomain: "tisoc-ed715.firebaseapp.com",
+      projectId: "tisoc-ed715",
+      storageBucket: "tisoc-ed715.firebasestorage.app",
+      messagingSenderId: "288099357728",
+      appId: "1:288099357728:web:a20d875df8d30cdaa21845",
+      measurementId: "G-G8SX2BCF97"
+    };
+
+    let auth;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          localStorage.setItem('user_id', user.uid);
+          localStorage.setItem('user_email', user.email);
+          window.location.href = '/dashboard.html';
+        }
+      });
+    } catch (e) {
+      console.warn("Firebase not properly configured. Will use mock login.");
+    }
+
+    const form = document.getElementById('auth-form');
+    const loginBtn = document.getElementById('login-btn');
+    const signupBtn = document.getElementById('signup-btn');
+    const errorMsg = document.getElementById('error-msg');
+
+    const showError = (msg) => {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove('hidden');
+    }
+
+    loginBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const pwd = document.getElementById('password').value;
+      
+      if (!email || !pwd) return showError('Please fill all fields');
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) return showError('Invalid Email Format');
+
+      if (auth && firebaseConfig.apiKey !== 'YOUR_API_KEY' && firebaseConfig.apiKey !== 'AIzaSyAkpcUBySsSvBYg09WneCFigUIxQi2u5DwX') {
+        try {
+          await signInWithEmailAndPassword(auth, email, pwd);
+        } catch (error) {
+          showError(error.message);
+        }
+      } else {
+        // Mock Login
+        localStorage.setItem('user_id', 'mock_uid_123');
+        localStorage.setItem('user_email', email);
+        window.location.href = '/dashboard.html';
+      }
+    });
+
+    signupBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const pwd = document.getElementById('password').value;
+      
+      if (!email || !pwd) return showError('Please fill all fields');
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) return showError('Invalid Email Format');
+      
+      if (auth && firebaseConfig.apiKey !== 'YOUR_API_KEY' && firebaseConfig.apiKey !== 'AIzaSyAkpcUBySsSvBYg09WneCFigUIxQi2u5DwX') {
+        try {
+          await createUserWithEmailAndPassword(auth, email, pwd);
+        } catch (error) {
+          showError(error.message);
+        }
+      } else {
+        // Mock Signup
+        localStorage.setItem('user_id', 'mock_uid_123');
+        localStorage.setItem('user_email', email);
+        window.location.href = '/dashboard.html';
+      }
+    });
+
+  </script>
+</body>
+</html>
